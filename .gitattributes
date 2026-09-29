@@ -1,0 +1,17 @@
+# Plugin manifests, skills, and commands must use LF line endings.
+# Claude Code's frontmatter parser matches the `---` delimiter exactly;
+# a trailing CR (CRLF) breaks frontmatter parsing and the skill/command
+# fails to load. Pin these to LF regardless of platform or core.autocrlf.
+*.md           text eol=lf
+*.json         text eol=lf
+**/SKILL.md    text eol=lf
+**/commands/*  text eol=lf
+cut-weight/**/*.py text eol=lf
+hands-free/**/*.py text eol=lf
+canon-check/**/*.py text eol=lf
+critic-layer/**/*.py text eol=lf
+critic-layer/**/*.js text eol=lf
+design-steward/** text eol=lf
+_dev/scripts/*.py text eol=lf
+_dev/tests/*.py text eol=lf
+_dev/tests/*.cjs text eol=lf

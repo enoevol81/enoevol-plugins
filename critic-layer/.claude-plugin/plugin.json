@@ -1,0 +1,26 @@
+{
+  "name": "critic-layer",
+  "version": "0.3.2",
+  "description": "Review a live web page the way you would mark up a printout: pin notes on elements, draw over the page, or edit text and styles in place. Critic Layer turns the review into a clear change brief and a ready-to-paste prompt for a coding agent.",
+  "author": {
+    "name": "Matthew Cohen",
+    "email": "mcohen@enoevol.com"
+  },
+  "homepage": "https://github.com/enoevol81/enoevol-plugins",
+  "repository": "https://github.com/enoevol81/enoevol-plugins",
+  "license": "MIT",
+  "keywords": [
+    "ux-review",
+    "ui-review",
+    "design-critique",
+    "annotation",
+    "sticky-notes",
+    "draw-markup",
+    "live-edit",
+    "wysiwyg",
+    "claude-in-chrome",
+    "design-to-implementation",
+    "change-brief",
+    "design-qa"
+  ]
+}

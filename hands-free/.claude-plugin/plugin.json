@@ -1,0 +1,19 @@
+{
+  "name": "hands-free",
+  "description": "Plan multi-step work, carry it out step by step with a saved progress log, and pick up where you left off if it gets interrupted. A step is only marked done once there is evidence it worked.",
+  "version": "0.7.0",
+  "author": {
+    "name": "Matthew Cohen",
+    "email": "mcohen@enoevol.com"
+  },
+  "homepage": "https://github.com/enoevol81/enoevol-plugins",
+  "repository": "https://github.com/enoevol81/enoevol-plugins",
+  "license": "MIT",
+  "keywords": [
+    "orchestration",
+    "agents",
+    "workflow",
+    "goal",
+    "hands-free"
+  ]
+}
