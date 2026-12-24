@@ -137,16 +137,11 @@ Follow `../../references/decision-contract.md` for status, scope and recovery.
   docs. Call that out explicitly and confirm before touching executable
   canon — the default scope of this skill is the *documents*, with code
   value changes as an explicitly opted-into extra.
-- **Deletions go through a safety net, not straight to `rm`.** For each
-  document the user ruled "delete": if the **cut-weight** plugin is
-  installed, route the deletion through its quarantine loop
-  (read its current local-archive and verified-backup contract) — that
-  machinery exists precisely for removing repo artifacts reversibly. If
-  cut-weight isn't available, move the file to `_canon-check/<date>/
-  retired/` rather than deleting outright, and say so — the user can empty
-  that folder once they're confident nothing referenced the file. Either
-  way, before removing any document, Grep for references to it (links in
-  other docs, paths in configs) and surface what would break.
+- **Deletions go through a safety net, not straight to `rm`.** Route each document
+  the user ruled "delete" through the bundled Cut Weight component, which archives a
+  verified copy outside the project first. Before removing any document, Grep for
+  references to it (links in other docs, paths in configs) and surface what would
+  break.
 - After applying, verify: re-read each changed section, confirm the edits
   match the approved plan, and confirm nothing outside the approved
   sections changed (`git diff` is the honest check when available).
@@ -170,7 +165,5 @@ open.
   it doesn't invent a design language and write it into canon.
 - **Not a code restyle.** Token/config value changes are opt-in extras
   with an explicit warning; the core deliverable is aligned documents.
-- **Not a general repo cleaner.** It only handles documents the canon
-  audit surfaced. Broad dead-file cleanup is **cut-weight**'s job — and
-  when both are installed, canon-update's approved deletions ride
-  cut-weight's quarantine machinery rather than reimplementing it.
+- **Not a general repo cleaner.** It only handles documents the audit surfaced. Broad
+  cleanup belongs to the cleanup skill.

@@ -11,7 +11,7 @@ enoevol-plugins/
 ├── .claude-plugin/marketplace.json   # lists every plugin — the source of truth
 ├── README.md                         # human-facing index (table + structure tree)
 ├── .gitattributes                    # pins *.md, *.json, SKILL.md, commands to LF
-├── _dev/                             # repo tooling only: design-steward build/package scripts, tests
+├── _dev/                             # repo tooling only: package and overlay build scripts, tests
 └── <plugin-name>/                    # one self-contained directory per plugin
     ├── .claude-plugin/plugin.json
     ├── README.md                     # optional but preferred for non-trivial plugins
@@ -26,6 +26,9 @@ enoevol-plugins/
    are updated:
    - `.claude-plugin/marketplace.json` → add a `{ name, source: "./<dir>", description }` entry.
    - root `README.md` → add a row to the **Plugins** table and a node to the **Structure** tree.
+   To remove or rename a plugin, delete or rename its folder and both entries, and add its
+   old name to the `renames` map in `marketplace.json` (new name, or `null` if retired).
+   Keep old `renames` entries; they migrate existing installs.
 3. **`SKILL.md` must open with valid YAML frontmatter** delimited by `---` on its own line:
    ```
    ---
@@ -47,6 +50,7 @@ enoevol-plugins/
    `skills/<name>/references/foo.md` points at sibling assets via `../assets/...`. Keep the
    filename a reference advertises (e.g. `principles-full.md`) identical to the path that links
    to it.
+   Bump `version` with every change to a plugin: installs only update when it changes.
 7. **Bundled MCP servers** (see `icon-forge/`) live in the plugin's `mcp/` directory and are
    registered through the plugin's own `.mcp.json`; their Node deps are installed once by the
    user, not committed.

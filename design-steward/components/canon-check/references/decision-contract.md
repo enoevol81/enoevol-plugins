@@ -23,8 +23,8 @@ authority from recency or frequency. A review annotation is not a design standar
 At audit time, save a baseline outside the scanned source set:
 
 ```text
-python <plugin>/scripts/source_snapshot.py save <project> <project>/_canon-check/<run>/sources.json --scope .
-python <plugin>/scripts/source_snapshot.py check <project> <project>/_canon-check/<run>/sources.json
+python3 <plugin>/scripts/source_snapshot.py save <project> <project>/_canon-check/<run>/sources.json --scope .
+python3 <plugin>/scripts/source_snapshot.py check <project> <project>/_canon-check/<run>/sources.json
 ```
 
 Check before reusing a report. Exit 0 means unchanged within the stated source
@@ -43,10 +43,7 @@ Ask only when a new decision or scope expansion is required. Record the decision
 source, affected issue IDs, and changed documents. Edit relevant sections only.
 Code/token restyling must be within the user's requested scope.
 
-For Cut Weight integration, prefer a bundled component when the calling plugin
-provides one; otherwise use the separately installed plugin. Read that component's
-current recovery contract and workflow-handoff guidance. Do not hardcode an old `_quarantine` convention. Its current default is
-a sibling local graveyard with verified copies, hashes, manifest and recovery
-instructions. Without that plugin, preserve retired docs in the run's `retired/`
-folder and record original paths and hashes before removing them from their old
-location. Check references and preserve user edits. Never purge the archive.
+To retire a document, use the bundled Cut Weight component
+(`components/cut-weight/`). Read its recovery contract and workflow-handoff guidance.
+It keeps verified copies, hashes, a manifest and recovery instructions in a sibling
+graveyard folder outside the project. Check references and preserve user edits. Never purge the archive.

@@ -2,8 +2,9 @@
 
 Use a unique `.design-steward/<run-id>/` directory. Read only the component
 instructions relevant to the requested stage; do not force the complete pipeline.
-Top-level scripts are portable entry points. When reading a bundled component,
-resolve its plugin-root paths against `<plugin>/components/<component>`.
+`<plugin>` always means the Design Steward plugin root, an absolute path. Shared
+scripts live in `<plugin>/scripts/`, never inside a component. Use `python3`, then
+`python`, then `py -3`.
 Relative links inside a bundled component skill (`references/...`, `scripts/...`)
 resolve against that component skill's own folder, e.g.
 `<plugin>/components/cut-weight/skills/cut-weight/references/...`, never the
@@ -44,10 +45,14 @@ findings, document remaining code/doc drift, then update the source baseline.
 
 Align -> cleanup: authorized document-retirement groups, relevant decision/issue
 IDs and unresolved work. Use the bundled cleanup skill whenever authorized
-retirement needs recovery; no separately installed Cut Weight is required.
+retirement needs recovery.
 Cleanup -> audit/verify: actual dispositions and recovery paths, repaired
 references, coverage gaps and affected-source checks. Whole-project cleanup runs
 only when requested; including this skill does not silently expand design work.
+
+Before execute changes a page that verify will check, save a `before` screenshot and
+measurement at each requested viewport if a browser is available. Without them, verify
+cannot tell a regression from a problem that was already there.
 
 Execution must not resolve an undecided design conflict by guessing. An explicit
 user instruction to make a change is authorization for that scoped change.

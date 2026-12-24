@@ -1,25 +1,17 @@
 #!/usr/bin/env python3
-"""Create a reproducible standalone plugin ZIP after checking generated sources."""
+"""Create a reproducible Design Steward ZIP, for upload to the plugin directory."""
 import hashlib
-import argparse
 import json
 from pathlib import Path
-import subprocess
-import sys
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--plugin', choices=['design-steward', 'cut-weight'], default='design-steward')
-    args = parser.parse_args()
-    plugin = ROOT / args.plugin
-    if args.plugin == 'design-steward':
-        subprocess.run([sys.executable, str(ROOT / '_dev/scripts/build_design_steward.py'), '--check'], check=True)
+    plugin = ROOT / 'design-steward'
     version = json.loads((plugin / '.claude-plugin/plugin.json').read_text(encoding='utf-8'))['version']
-    output = ROOT / 'dist' / f'{args.plugin}-{version}.zip'
+    output = ROOT / 'dist' / f'design-steward-{version}.zip'
     output.parent.mkdir(exist_ok=True)
     with zipfile.ZipFile(output, 'w', compression=zipfile.ZIP_DEFLATED) as archive:
         for path in sorted(plugin.rglob('*')):

@@ -32,7 +32,7 @@ sessions by silently replacing one: export the current session first.
 
 ## Map and brief
 
-Run `python <plugin>/scripts/source_candidates.py <project> <capture.json>`.
+Run `python3 <plugin>/scripts/source_candidates.py <project> <capture.json>`.
 This locates text/ID/class candidates, not definitive component ownership. Inspect
 the component and its consumers before marking mapping verified. Missing or
 ambiguous anchors remain open. Drawings without element identities need manual

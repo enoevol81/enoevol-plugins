@@ -6,7 +6,7 @@ const http = require('node:http');
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..', '..');
-const overlay = fs.readFileSync(path.join(root, 'critic-layer/skills/critic-layer/scripts/critic-overlay.js'), 'utf8');
+const overlay = fs.readFileSync(path.join(root, 'design-steward/scripts/critic-overlay.min.js'), 'utf8');
 const fixture = fs.readFileSync(path.join(root, '_dev/design-steward/examples/fixture/index.html'), 'utf8');
 const output = path.join(root, 'test-results', 'workflow-' + Date.now());
 fs.mkdirSync(output, {recursive:true});
@@ -88,18 +88,18 @@ function python(script, ...args) { return execFileSync(process.env.PYTHON || 'py
     // Complete a source-backed synthetic workflow with shared helpers.
     const runDir=path.join(output,'.design-steward','fixture'); fs.mkdirSync(runDir,{recursive:true});
     const baseline=path.join(runDir,'sources.json');
-    python('canon-check/scripts/source_snapshot.py','save',output,baseline);
-    const sourceMap=JSON.parse(python('critic-layer/scripts/source_candidates.py',output,path.join(output,'capture.json')));
+    python('design-steward/scripts/source_snapshot.py','save',output,baseline);
+    const sourceMap=JSON.parse(python('design-steward/scripts/source_candidates.py',output,path.join(output,'capture.json')));
     assert.ok(sourceMap.issues[0].matches.some(m=>m.path==='index.html'));
     fs.writeFileSync(path.join(runDir,'decisions.json'), JSON.stringify([{issueId,status:'approved',scope:'fixture/button/all-viewports',authority:'Synthetic fixture author',decision:'Use documented 8px radius'}],null,2));
     fs.writeFileSync(path.join(runDir,'brief.md'), `Issue ${issueId}: use the documented radius, preserve full-width mobile behavior and Started interaction. Synthetic author decision.\n`);
     const plan={schemaVersion:1,outcome:'Implement and verify fixture button',steps:[{id:'implement',dependsOn:[],acceptance:'Use documented 8px radius'},{id:'verify',dependsOn:['implement'],acceptance:'390px/1280px behavior passes'}]};
     const planPath=path.join(runDir,'plan.json'), ledger=path.join(runDir,'run.json');
     fs.writeFileSync(planPath,JSON.stringify(plan));
-    python('hands-free/scripts/run_state.py','init',ledger,'--plan',planPath,'--root',output);
+    python('design-steward/scripts/run_state.py','init',ledger,'--plan',planPath,'--root',output);
     fs.writeFileSync(path.join(output,'index.html'),fixture.replace('#start { border-radius: 6px; }','#start { border-radius: var(--radius); }'));
-    assert.throws(()=>python('canon-check/scripts/source_snapshot.py','check',output,baseline));
-    python('hands-free/scripts/run_state.py','complete',ledger,'--step','implement','--evidence','index.html','--result','Source now uses documented radius token');
+    assert.throws(()=>python('design-steward/scripts/source_snapshot.py','check',output,baseline));
+    python('design-steward/scripts/run_state.py','complete',ledger,'--step','implement','--evidence','index.html','--result','Source now uses documented radius token');
     for (const width of [1280,390]) {
       await page.setViewportSize({width,height:800});
       await page.goto(url+'/approved');
@@ -111,10 +111,10 @@ function python(script, ...args) { return execFileSync(process.env.PYTHON || 'py
     }
     assert.deepEqual(errors, []);
     fs.writeFileSync(path.join(runDir,'verification.md'),`PASS ${issueId}: computed radius 8px at 1280 and 390; mobile width 358px; Started interaction at both sizes. Source-backed synthetic fixture in isolated Edge, not a live Claude bridge or model evaluation.\n`);
-    python('hands-free/scripts/run_state.py','complete',ledger,'--step','verify','--evidence','.design-steward/fixture/verification.md','--evidence','index.html','--result','Both viewport and interaction checks passed');
-    assert.equal(JSON.parse(python('hands-free/scripts/run_state.py','status',ledger)).complete,true);
-    python('canon-check/scripts/source_snapshot.py','save',output,baseline);
-    assert.equal(JSON.parse(python('canon-check/scripts/source_snapshot.py','check',output,baseline)).fresh,true);
+    python('design-steward/scripts/run_state.py','complete',ledger,'--step','verify','--evidence','.design-steward/fixture/verification.md','--evidence','index.html','--result','Both viewport and interaction checks passed');
+    assert.equal(JSON.parse(python('design-steward/scripts/run_state.py','status',ledger)).complete,true);
+    python('design-steward/scripts/source_snapshot.py','save',output,baseline);
+    assert.equal(JSON.parse(python('design-steward/scripts/source_snapshot.py','check',output,baseline)).fresh,true);
     console.log('PASS: capture, recovery, stable IDs, no edit replay, zombie reinjection, import rejection, ambiguous anchors, denied storage, desktop/mobile fixture behavior');
     console.log('Evidence: '+output);
   } finally {

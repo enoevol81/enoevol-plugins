@@ -21,8 +21,9 @@ description: >-
   applies the captured change to source; Critic Layer is not an autonomous
   redesign agent.
 compatibility: >-
-  Live review needs the claude-in-chrome MCP (drives the user's real Chrome);
-  without it, a manual paste-into-DevTools path still works. Synthesis-only runs
+  Live review needs a browser tool (the desktop app's built-in browser, Claude in
+  Chrome, or Playwright with a visible window); without one, pasting the overlay into
+  DevTools still works. Synthesis-only runs
   need no browser. Optional: a design.md / DESIGN.md / brand notes file to
   ground the AI's second pass.
 ---
@@ -100,12 +101,12 @@ Note the assertiveness mode (default quiet). Confirm the review scope — URL,
 pages, breakpoints. Capture only those.
 
 ### Phase 1 — Open the live page  *(live review only)*
-Follow `references/capture.md`: load the claude-in-chrome tools, `tabs_context_mcp`
-first, open the target in a new tab, set the first breakpoint.
+Follow `references/capture.md`: pick an available browser, open the target in a new
+tab, set the first breakpoint.
 
 ### Phase 2 — Inject the overlay  *(live review only)*
-Inject `scripts/critic-overlay.js` via `javascript_tool` (read the file, pass its
-full contents). Tell the user: *"Critic Layer is live. Use the HUD top-right to
+Inject the overlay by address, as `references/capture.md` section 3 describes; don't
+read the script into the conversation first. Tell the user: *"Critic Layer is live. Use the HUD top-right to
 switch modes: **Pick** to pin notes on elements, **Draw** to sketch/arrow/circle
 markup, **Edit** to change an element's text, style, or HTML directly (the page
 updates live and I capture the exact change). Mark it up however you like, then
@@ -131,21 +132,20 @@ the diff to source). Exact structures in `references/output.md`.
 
 ## Failure modes — name them, route around them
 
-- **claude-in-chrome MCP not connected** (ToolSearch finds no
-  `claude-in-chrome` tools, or `tabs_context_mcp` errors): say so, then offer
-  (a) the **manual path** — the user pastes `scripts/critic-overlay.js` into
+- **No browser tool available**: say so, then offer
+  (a) the **manual path** — the user pastes `<plugin>/scripts/critic-overlay.min.js` into
   DevTools Console themselves, reviews, clicks the HUD's **Export** button, and
   pastes the JSON back to you (continue at Phase 4) — or (b) synthesis-only.
   Never pretend a live session happened.
-- **Injection blocked (CSP / sandboxed frame)**: no `window.__CRITIC__` after
-  injecting → offer the manual DevTools paste (console evaluation sidesteps page
-  CSP), else the screenshot fallback in `references/capture.md`.
+- **Injection blocked** (site security policy, sandboxed frame, declined prompt): no
+  `window.__CRITIC__` after injecting → work down the fallbacks in
+  `references/capture.md` section 3.
 - **Navigation wipes notes**: a full page load removes the overlay UI; reinjection restores tab-local captures when storage is available. Collect the
   export at the end of every page/breakpoint and before any navigation. If the
   MCP loses the tab, the user's notes are still recoverable via the HUD Export
   button or `window.__CRITIC__.dump()` in DevTools.
-- **Page behind auth**: it's the user's real Chrome, so their session applies —
-  have them log in themselves first. Never ask for or type credentials.
+- **Page behind auth**: have the user log in themselves first (Claude in Chrome
+  already has their sessions). Never ask for or type credentials.
 
 ## Output rules (the output is the product)
 
@@ -162,7 +162,7 @@ the diff to source). Exact structures in `references/output.md`.
 
 ## Reference files (read only what the phase needs)
 
-- `references/capture.md` — **live review only**: claude-in-chrome setup, tabs,
+- `references/capture.md` — **live review only**: browser choice, tabs,
   viewports, overlay injection/read-back, the `window.__CRITIC__` API, note
   object, re-anchoring, CSP fallback. *Skip for synthesis-only runs.*
 - `references/synthesis.md` — reading note positions, attribution, assertiveness
@@ -174,4 +174,5 @@ A synthesis-only run needs just `synthesis.md` + `output.md`.
 
 ## Bundled scripts
 
-- `scripts/critic-overlay.js` — the injectable review + markup + live-edit overlay. Self-contained, idempotent, inline DOM inputs only (never `window.prompt`, which freezes the browser bridge). Three HUD modes (Pick / Draw / Edit); anchors notes and edits to DOM elements, stores drawings as page-space vectors, and exposes `window.__CRITIC__` for read-back. Its versioned export (`schemaVersion: 1`) is reachable via the API and the HUD **Export** button (clipboard + console), so notes survive a lost MCP bridge.
+- `<plugin>/scripts/overlay_server.py` — serves the overlay and `measure.js` to the page from this computer, so their contents stay out of the conversation.
+- `<plugin>/scripts/critic-overlay.min.js` — the compact build that gets injected. `critic-overlay.js` beside it is the readable source: the injectable review + markup + live-edit overlay. Self-contained, idempotent, inline DOM inputs only (never `window.prompt`, which freezes the browser bridge). Three HUD modes (Pick / Draw / Edit); anchors notes and edits to DOM elements, stores drawings as page-space vectors, and exposes `window.__CRITIC__` for read-back. Its versioned export (`schemaVersion: 1`) is reachable via the API and the HUD **Export** button (clipboard + console), so notes survive a lost MCP bridge.

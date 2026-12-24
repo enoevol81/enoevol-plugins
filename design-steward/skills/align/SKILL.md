@@ -19,5 +19,4 @@ Write decisions.json and any refreshed report to `.design-steward/<run-id>/` in 
 
 Cut Weight is included in this package. For authorized document retirement, use
 the cleanup skill and bundled `${CLAUDE_PLUGIN_ROOT}/components/cut-weight/skills/cut-weight/SKILL.md`.
-Its external graveyard contract takes precedence over the standalone fallback
-retired/ directory. Keep unresolved findings and current run evidence intact.
+Keep unresolved findings and current run evidence intact.
