@@ -7,6 +7,7 @@ A persistent Claude plugin marketplace for Matthew Cohen / Enoevol. Each plugin 
 | Plugin                  | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **loadout**             | Audit and optimize your active Claude Code loadout — inventory of installed vs enabled plugins, MCP servers, skills, agents, commands, and hooks, with context-cost estimates and tuning recommendations for any goal.                                                                                                                                                                                                                                                                                                   |
+| **agent-loadout**       | A local control panel for everything Claude Code, Codex and Hermes load into each session: skills, plugins, MCP servers, agents and commands. See what each one costs in tokens and whether you used it in the last 30 days, then switch it off, delete it to a recoverable trash, or restore it. |
 | **hands-free**          | Plan multi-step work, carry it out step by step with a saved progress log, and pick up where you left off if it gets interrupted. A step is only marked done once there is evidence it worked. |
 | **icon-forge**          | Point it at any project and it researches the platform, runs a parallel multi-agent pipeline to design a cohesive icon set, then installs the icons into your live environment (Blender, web, VS Code, Electron) via a bundled MCP server.                                                                                                                                                                                                                                                                               |
 | **swiss-design**        | Apply Swiss / International Typographic Style design discipline to any visual work — grid construction with real numbers, typographic hierarchy, asymmetrical balance, layout critique, and ruthless reduction. Two modes (make layout specs/CSS, or review a layout against a nine-point approval gate) plus an annotated canon of Swiss reference works.                                                                                                                                                               |
@@ -38,6 +39,10 @@ enoevol-plugins/
 │   ├── scripts/collect-inventory.py
 │   ├── references/inventory-sources.md
 │   └── skills/{audit,optimize}/SKILL.md
+├── agent-loadout/
+│   ├── .claude-plugin/plugin.json
+│   ├── scripts/{console.py, index.html}   # local control panel (Python stdlib)
+│   └── skills/console/SKILL.md
 ├── hands-free/
 │   ├── .claude-plugin/plugin.json
 │   ├── commands/hands-free.md
