@@ -196,6 +196,10 @@ class WorkflowTests(unittest.TestCase):
                     self.assertIn(part, os.listdir(path), f'{doc}: {ref}')
                     path = path / part
 
+    def test_directory_edition_builds_clean(self):
+        run = subprocess.run([sys.executable, str(ROOT / '_dev/directory-edition/build.py')], capture_output=True, text=True)
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+
     def test_marketplace_matches_folders_and_readme(self):
         market = json.loads((ROOT / '.claude-plugin/marketplace.json').read_text(encoding='utf-8'))
         listed = {p['name'] for p in market['plugins']}
