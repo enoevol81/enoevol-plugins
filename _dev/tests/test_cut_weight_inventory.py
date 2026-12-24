@@ -9,7 +9,7 @@ import tempfile
 import time
 import unittest
 
-SCRIPT = Path(__file__).resolve().parents[2] / "cut-weight" / "skills" / "cut-weight" / "scripts" / "inventory.py"
+SCRIPT = Path(__file__).resolve().parents[2] / "design-steward" / "components" / "cut-weight" / "skills" / "cut-weight" / "scripts" / "inventory.py"
 
 
 class InventoryTests(unittest.TestCase):

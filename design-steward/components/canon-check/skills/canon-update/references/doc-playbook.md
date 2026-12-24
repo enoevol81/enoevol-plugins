@@ -76,8 +76,7 @@ cross-reference from the others.
     superseding or deleting the original — two copies of a rule is how
     drift starts.
   - **Delete**: for fully-implemented, fully-overtaken artifacts. Route
-    through cut-weight's quarantine when installed, else move to
-    `_canon-check/<date>/retired/`; never hard-delete directly. Grep for
+    through the bundled Cut Weight archive; never hard-delete directly. Grep for
     inbound references first.
 - Never *rewrite* a historical artifact to say something new — that
   falsifies the record. New direction goes in live docs.

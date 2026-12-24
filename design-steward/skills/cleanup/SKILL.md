@@ -15,7 +15,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/references/workflow.md` and
 `${CLAUDE_PLUGIN_ROOT}/components/cut-weight/skills/cut-weight/SKILL.md`.
 Resolve all Cut Weight references and its inventory script inside that bundled
 component: its `references/...` and `scripts/...` links are relative to
-`${CLAUDE_PLUGIN_ROOT}/components/cut-weight/skills/cut-weight/`. It is included here; no separate plugin installation is required.
+`${CLAUDE_PLUGIN_ROOT}/components/cut-weight/skills/cut-weight/`. Run `${CLAUDE_PLUGIN_ROOT}/components/cut-weight/skills/cut-weight/scripts/inventory.py` for the inventory.
 
 Preserve the requested mode: audit makes no project changes; cleanup executes
 authorized groups; aggressive remains within the same operational protections.

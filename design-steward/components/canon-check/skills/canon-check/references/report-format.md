@@ -84,7 +84,7 @@ to settle interactively; nothing is changed or deleted by the audit itself.
 | Document | Status | Why | Proposed disposition |
 | --- | --- | --- | --- |
 | `CLAUDE.md` (Design Standards) | Stale | Spacing rule matches build; color section predates the accent shift in 5 components | Update |
-| `design/ux_ui_change_brief.md` | Obsolete | All 9 items implemented; radius suggestion since reversed | Delete (via cut-weight quarantine if installed) |
+| `design/ux_ui_change_brief.md` | Obsolete | All 9 items implemented; radius suggestion since reversed | Delete (archived by cleanup) |
 | `docs/style-guide.md` | Current | Matches tokens and components | Keep |
 ```
 

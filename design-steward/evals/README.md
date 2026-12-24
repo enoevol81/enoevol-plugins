@@ -29,6 +29,6 @@ with the plugin installed. Routing cases stop at 4 turns on purpose, so a
 "Reached maximum number of turns" note on them is expected. Results are written to
 `evals/results/`, which git ignores.
 
-Not covered here: live browser review (needs Claude in Chrome), visual
+Not covered here: live browser review (needs a browser tool), visual
 verification, and Cut Weight's external archive, which sits outside the run
 sandbox.

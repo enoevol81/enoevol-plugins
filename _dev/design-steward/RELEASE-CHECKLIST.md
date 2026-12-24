@@ -2,8 +2,10 @@
 
 Local implementation is distinct from public submission and reviewer approval.
 
-- Validate all four plugin manifests and skill frontmatter.
-- Verify the curated build matches canonical sources.
+- Validate the marketplace and Design Steward with `claude plugin validate`.
+- Run `python -m unittest discover -s _dev/tests` and both `_dev/tests/*-browser.cjs`.
+- After editing `critic-overlay.js`, run `node _dev/scripts/build_overlay.mjs`.
+- Run the evals. Build the upload ZIP with `_dev/scripts/package_design_steward.py`.
 - Run ledger dependency, stale-evidence and recovery regressions.
 - Test source baselines against added/deleted/changed and excluded files.
 - Test overlay note/drawing/edit export, reload/reinject, import rejection,

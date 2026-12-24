@@ -89,3 +89,17 @@ removals staged with `git rm` and not committed, nothing else touched. Archived
 copies match the committed originals by SHA-256.
 
 Not tested: live Claude-in-Chrome review, visual verification, Cowork.
+
+## 0.3.0 — 2026-12-23
+
+Design Steward is now the only source for Canon Check, Critic Layer, Cut Weight and the
+Hands Free ledger; the build-and-compare step is gone. Paths and commands above this
+section describe the earlier layout.
+
+Passed on Linux: 26 Python tests; overlay regression using the compact build; load by
+address, strict-site fallback and measurements in headless Chromium; plugin validation;
+migration of installed critic-layer, cut-weight and hands-free through `renames`.
+
+Not tested: model-driven evals for this version, the verifier agent in a real session,
+live review in the built-in browser or Claude in Chrome, Chrome's local network prompt on
+public sites, and Windows.

@@ -13,7 +13,7 @@ description: >-
 
 When called from a review, canon-alignment or execution workflow, read
 [workflow-handoff.md](references/workflow-handoff.md). Use the same cleanup and
-recovery contract whether installed independently or bundled inside another plugin.
+recovery contract; `<plugin>` is the absolute Design Steward plugin root.
 
 Cut the residue of building and reviewing a product while preserving the
 machinery that operates it. Product intent is the filter for documentation
@@ -61,7 +61,7 @@ must be ignored before use and verified untracked; see
 Run the read-only inventory using the installed skill's absolute script path:
 
 ```text
-python "${CLAUDE_PLUGIN_ROOT}/skills/cut-weight/scripts/inventory.py" "<project-root>" --out "<absolute-run-directory>/inventory.json"
+python3 "<plugin>/components/cut-weight/skills/cut-weight/scripts/inventory.py" "<project-root>" --out "<absolute-run-directory>/inventory.json"
 ```
 
 If the plugin variable is unavailable, locate this skill's `scripts/inventory.py`.

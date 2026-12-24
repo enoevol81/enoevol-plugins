@@ -67,19 +67,16 @@ Map the goal to concrete moves using the assets that are (or will be) enabled:
 - Show the order and the handoffs (one step's output feeding the next).
 - Prefer existing assets over adding new ones; only invoke what the goal needs.
 
-## Step 5 — Orchestration handoff (don't design it here)
+## Step 5 — Orchestration verdict (don't design it here)
 
 This skill tunes the setup; it does not own multi-agent orchestration.
 
 - **Sequential is the default** — when steps depend on each other, edits
   converge on the same files, or the work is exploratory. Give the ordered
   single-session steps and say why sequential wins.
-- **If the goal genuinely splits into independent, sizable streams**, check the
-  inventory for the **hands-free** plugin (this marketplace): it owns
-  orchestration — it turns an end result into a `/goal` command executed by a
-  Lead orchestrator that fans out parallel skilled sub-agents. Recommend
-  invoking it with the goal after the tuning is applied; if it isn't installed,
-  list it under ADD in Step 3 (`/plugin install hands-free@enoevol-plugins`).
+- **If the goal genuinely splits into independent, sizable streams**, say which
+  streams could run as parallel subagents, what each one owns, and where they
+  must join. Leave starting them to the user.
 - Whichever way, flag that parallel fan-out **multiplies token usage** — say
   whether the goal is worth it.
 
@@ -96,5 +93,5 @@ plugin / MCP / hook changes may need a Claude Code restart to load.
 2. Inventory summary (counts + always-loaded token estimate).
 3. Tune: ENABLE / DISABLE / ADD with commands.
 4. Execution plan.
-5. Orchestration verdict (sequential steps, or hand off to hands-free).
+5. Orchestration verdict (sequential steps, or which streams could run in parallel).
 6. Estimated context impact of the tune, then a single confirmation question.

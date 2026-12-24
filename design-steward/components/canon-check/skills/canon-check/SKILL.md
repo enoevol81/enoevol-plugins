@@ -57,20 +57,24 @@ rebrand, or no report exists yet / the last one predates recent work.
 2. **Run the deterministic pass.**
 
    ```
-   python "${CLAUDE_PLUGIN_ROOT}/skills/canon-check/scripts/scan_tokens.py" <repo-root>
+   python3 "<plugin>/components/canon-check/skills/canon-check/scripts/scan_tokens.py" <repo-root>
    ```
 
-   (You run from the user's cwd, not the plugin directory — always use
-   `${CLAUDE_PLUGIN_ROOT}`, never a bare relative path. If that variable is
-   unset, locate the script with Glob for `**/canon-check/scripts/scan_tokens.py`
-   under the plugin cache before falling back to manual Greps. Try `python3`
-   if `python` isn't on PATH.) The script greps colors, spacing/sizing
-   values, and font stacks across the codebase and returns frequency counts
-   with file locations. This does the tedious counting so you can spend your
-   judgment on what the numbers *mean*, not on manually tallying
-   occurrences. Check `scan_complete` in its JSON: if `false`, the scan hit
-   its file cap — say so in the report's Scope & limits rather than
-   presenting counts as exhaustive.
+   `<plugin>` is the absolute Design Steward plugin root; you run from the user's
+   project, so never use a bare relative path. Try `python`, then `py -3`, if
+   `python3` is missing. The script counts colors (including `oklch()` and
+   `color-mix()`), radii, spacing, fonts, CSS custom properties and Tailwind-style
+   utility classes across stylesheets, components and templates, with file
+   locations. Spend your judgment on what the numbers *mean*.
+   - `scan_complete: false` means the scan hit a cap or skipped files. Say so in the
+     report's Scope & limits.
+   - `unscanned_types` lists source files it cannot read, such as Swift or Kotlin.
+     Inspect those directly, or name them as a gap. Zero results with files listed
+     there is not evidence of a greenfield project.
+   - `custom_properties` lists names defined with several values first. A theme
+     override (light and dark) is normal; two values in the same theme is a conflict.
+   - A utility class such as `rounded-xl` and a raw `12px` may be the same decision.
+     Resolve it through the project's theme before calling it a conflict.
 3. **Read the written sources directly.** CLAUDE.md design sections, style
    guides, and any design-review/design-brief artifacts from other plugins
    need actual reading comprehension, not regex — a design brief might state
@@ -176,14 +180,9 @@ chat.
 
 ## Bundled scripts
 
-- `scripts/scan_tokens.py` (invoke via `${CLAUDE_PLUGIN_ROOT}` as shown
-  above) — deterministic first pass over the repo. Extracts hex/rgb/hsl
-  colors, px/rem/em spacing-like values, and font-family declarations from
-  CSS/SCSS/JS/TS/JSON/config files, tallies frequency, and ranks by file
-  spread (`file_count`) — the direct input to the "3+ independent files"
-  repetition rule. Run it once per audit and reuse its JSON output rather
-  than re-deriving frequency counts by hand. It is bounded and honest about
-  it: skips binaries and files over `--max-bytes` (1 MB default), stops at
-  `--max-files` (5000 default), and reports every skip plus a
-  `scan_complete` flag and a greenfield note when nothing is found — it
-  never silently drops results. Zero dependencies; works on Windows paths.
+- `scripts/scan_tokens.py` (run as shown above): deterministic first pass. Ranks
+  values by how many files they appear in (`file_count`), the direct input to the
+  "3+ independent files" repetition rule. Run it once per audit and reuse its JSON.
+  It skips binaries, lockfiles and files over `--max-bytes` (1 MB default), stops at
+  `--max-files` (5000 default), and reports what it skipped or could not read. No
+  dependencies.

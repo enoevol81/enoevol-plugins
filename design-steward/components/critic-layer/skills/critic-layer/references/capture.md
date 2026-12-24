@@ -3,86 +3,92 @@
 Read this ONLY for a live review session (Phases 1-3). A synthesis-only run
 (you were handed an existing `annotation_manifest.json`) does not need this file.
 
-Critic Layer drives the user's **real Chrome** through the claude-in-chrome MCP.
-No server, no headless daemon: the overlay lives in the page and the skill reads
-it back through `javascript_tool`.
+The overlay lives in the page the user is looking at. You inject it with a browser
+tool, the user marks up the page, and you read the result back. `<plugin>` below is
+the Design Steward plugin root.
 
-## 1. Load tools (one ToolSearch call)
+## 1. Pick a browser
 
-```
-ToolSearch: select:mcp__claude-in-chrome__tabs_context_mcp,mcp__claude-in-chrome__tabs_create_mcp,mcp__claude-in-chrome__navigate,mcp__claude-in-chrome__javascript_tool,mcp__claude-in-chrome__computer,mcp__claude-in-chrome__resize_window
-```
+Use what this session has. Honor the user's choice if they named one. Otherwise take
+the first that fits:
 
-**If the MCP isn't connected** (ToolSearch finds no `claude-in-chrome` tools, or
-`tabs_context_mcp` errors): say so plainly, then offer both fallbacks instead of
-stalling —
+| Browser | Tools | Best for |
+| --- | --- | --- |
+| Built-in browser (Claude desktop app) | names containing `Claude_Browser` | local dev servers and public pages |
+| Claude in Chrome | `mcp__claude-in-chrome__*` | pages behind the user's own sign-in |
+| Playwright MCP | names containing `playwright` | local pages; must run with a visible window so the user can mark up |
 
-1. **Manual injection** (still a full live review): the user opens DevTools on
-   the page (F12 → Console), pastes the entire contents of
-   `scripts/critic-overlay.js`, and reviews as normal. When done they click
-   **Export** in the HUD (copies the JSON to the clipboard; also logged to the
-   console as `__CRITIC_EXPORT__`) and paste the JSON back to you. Continue at
-   Phase 4 as a synthesis run. Console paste also sidesteps page CSP.
-2. **Synthesis-only**: if they already have an export or would rather describe
-   issues verbally, skip capture entirely.
+Load the tools you need in one ToolSearch call: list tabs, open a tab, navigate, run
+JavaScript, screenshot, resize. Tool names differ between browsers, so use the ones
+the search returns.
+
+**No browser tool:** say so plainly, then offer:
+
+1. **Manual paste** (still a full live review): the user opens DevTools on the page
+   (F12, Console), pastes the contents of `<plugin>/scripts/critic-overlay.min.js`, and
+   reviews as normal. When done they click **Export** in the HUD (copies the JSON; also
+   logged to the console as `__CRITIC_EXPORT__`) and paste it back. Continue at Phase 4.
+2. **Synthesis only**: work from an export or issues they describe.
 
 Never imply a live session happened when it didn't.
 
-## 2. Tabs & viewports
+## 2. Tabs and viewports
 
-- Call `tabs_context_mcp` first; never reuse a prior session's tab id. Open the
-  target in a **new tab** unless the user names an existing one.
-- **Pages behind auth work**: this is the user's real Chrome, so their session
-  and cookies apply. Have them log in themselves before you inject. Never ask
-  for, type, or store credentials.
-- Resize with `resize_window` between breakpoint passes:
-
-  | name | width | height |  | name | width | height |
-  |------|-------|--------|--|------|-------|--------|
-  | desktop | 1440 | 1200 |  | mobile | 390 | 844 |
-  | tablet | 768 | 1024 |  | | | |
-
-- After each resize, tag the overlay: `window.__CRITIC__.setViewport('mobile')`.
+- List tabs first; never reuse a tab ID from an earlier session. Open the target in a
+  new tab unless the user names an existing one.
+- **Pages behind sign-in:** the user signs in themselves before you inject. Never ask
+  for, type or store credentials.
+- Common sizes: desktop 1440x1200, tablet 768x1024, mobile 390x844. After resizing,
+  read `innerWidth` to confirm the page really changed size (some browser windows have
+  a minimum width), then tag the overlay: `window.__CRITIC__.setViewport('mobile')`.
 
 ## 3. Inject the overlay
 
-Read `scripts/critic-overlay.js` and pass its **entire contents** to
-`javascript_tool`. It's an idempotent IIFE (re-inject re-shows, never
-duplicates). Re-inject after any full navigation.
+Do not read the overlay file into the conversation unless step 2 below is needed: it
+is about 40,000 characters.
 
-## 4. Read notes back — collect early, collect often
+1. **Load it by address (default).** Start this in the background; it serves the page
+   scripts from this computer only and stops by itself after two hours:
+
+   ```
+   python3 "<plugin>/scripts/overlay_server.py"
+   ```
+
+   (Use `python` or `py -3` if `python3` is missing.) It prints one JSON line. Run the
+   `overlay` value as JavaScript in the page. It returns `loaded`, `blocked` or
+   `timeout`. If the tool shows an empty or pending result, check
+   `!!window.__CRITIC__` instead. On a public site Chrome may ask the user to let the
+   page reach their local network: tell them why, and let them choose.
+   With Playwright, `page.addScriptTag({ path })` with the file path also works.
+2. **Pass the contents.** If loading is blocked (the site's security policy, a declined
+   prompt, or a browser that runs on another machine), read
+   `<plugin>/scripts/critic-overlay.min.js` and pass all of it to the JavaScript tool.
+3. **Manual paste** from section 1, which is not subject to the page's policy.
+4. **Screenshots and conversation** if none of that works: capture the page, describe
+   regions, and record notes in the same schema. Say that live pins are unavailable.
+
+Injection is safe to repeat: it re-shows the overlay and never duplicates it. Inject
+again after any full page load.
+
+## 4. Read notes back: early and often
 
 ```js
 JSON.stringify(window.__CRITIC__.export())
 ```
 
-Do this when the user says they're done with a breakpoint, **and before any
-navigation, reload, or new URL** — a full page load removes the overlay UI; reinjection can restore tab-local
-notes (SPA route changes keep them in memory, but treat any URL change as a cue
-to collect). On long single-page reviews, quietly collect every ~10 notes so a
-crash costs minutes, not the session. Take one `computer` screenshot of the
-annotated page for the record.
+Do this when the user finishes a breakpoint, **and before any navigation, reload or new
+URL**. A full load removes the overlay; injecting again can restore notes saved in that
+tab. On long reviews, collect about every 10 notes. Take one screenshot of the annotated
+page for the record.
 
-**If the MCP loses the tab mid-review**, the notes aren't gone: the user clicks
-**Export** in the HUD (clipboard + console) or runs `window.__CRITIC__.dump()`
-in DevTools, and pastes the JSON back to you.
+**If you lose the tab**, the notes are not gone: the user clicks **Export** in the HUD
+or runs `window.__CRITIC__.dump()` in DevTools, and pastes the JSON back.
 
-## 5. Dialogs — hard rule
+## 5. Dialogs: hard rule
 
-Never trigger `alert`/`confirm`/`prompt` or click page controls that open native
-dialogs — a modal **freezes the browser bridge**. The overlay uses inline DOM
-inputs for exactly this reason. If a page throws a dialog, tell the user to
-dismiss it manually.
-
-## 6. CSP / injection fallback
-
-If injection fails (no `window.__CRITIC__` after the call — strict CSP or a
-sandboxed frame), try the **manual DevTools paste** from §1 first: console
-evaluation isn't subject to the page's CSP, so the full overlay usually still
-works. Only if that's off the table fall back to screenshot + conversational
-marking: capture with `computer`, describe regions by coordinate/section, record
-notes into the same manifest schema. Say plainly that live pins are unavailable
-on this page and why.
+Never trigger `alert`, `confirm` or `prompt`, or click page controls that open native
+dialogs. A dialog can freeze the browser connection. If the page opens one, ask the user
+to dismiss it.
 
 ---
 

@@ -1,7 +1,7 @@
 /*
  * Critic Layer — injectable review + markup + live-edit overlay
  * ------------------------------------------------------------
- * Injected into a live page via claude-in-chrome's javascript_tool. The designer
+ * Injected into a live page by a browser tool (see references/capture.md). The designer
  * works in one of three modes, all driven from a single on-page HUD:
  *
  *   • Pick  — click any element to pin a sticky NOTE (anchored to the DOM node).
