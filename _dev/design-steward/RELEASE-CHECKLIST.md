@@ -5,6 +5,7 @@ Local implementation is distinct from public submission and reviewer approval.
 - Validate the marketplace and Design Steward with `claude plugin validate`.
 - Run `python -m unittest discover -s _dev/tests` and both `_dev/tests/*-browser.cjs`.
 - After editing `critic-overlay.js`, run `node _dev/scripts/build_overlay.mjs`.
+- Run the evals. Build the upload ZIP with `_dev/scripts/package_design_steward.py`.
 - Run the evals. The Claude directory follows this repo, so pushing to `main` submits the new version.
 - Run ledger dependency, stale-evidence and recovery regressions.
 - Test source baselines against added/deleted/changed and excluded files.

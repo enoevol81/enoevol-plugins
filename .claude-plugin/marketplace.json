@@ -15,6 +15,11 @@
       "description": "Audit and optimize your active Claude Code loadout \u2014 inventory of installed vs enabled plugins, MCP servers, skills, agents, commands, and hooks, with context-cost estimates and tuning recommendations for any goal."
     },
     {
+      "name": "agent-loadout",
+      "source": "./agent-loadout",
+      "description": "A local control panel for everything Claude Code, Codex and Hermes load into each session: skills, plugins, MCP servers, agents and commands. See what each one costs in tokens and whether you used it in the last 30 days, then switch it off, delete it to a recoverable trash, or restore it."
+    },
+    {
       "name": "icon-forge",
       "source": "./icon-forge",
       "description": "Point it at any project and it researches the platform, runs a parallel multi-agent pipeline to design a cohesive icon set, then installs the icons into your live environment (Blender, web, VS Code, Electron) via a bundled MCP server."
