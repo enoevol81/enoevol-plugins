@@ -9,7 +9,7 @@ Apply this order, explaining exceptions in the review:
    with appropriate recovery. Executable plugin files are not automatically
    application source. Self-use by the tool is not a product dependency.
 2. **Application operational consumer or protected role -> KEEP.** Source, tests, lockfiles,
-   migrations, runtime assets, CI/deploy, credentials/data, application-required
+   migrations, runtime assets, CI/deploy, private configuration, data, application-required
    skills/hooks and configuration are protected. Zero text references does not make a
    platform-consumed file dead. Dynamic loading preserves the relevant directory.
 3. **Current guidance or unique knowledge -> KEEP or CONSOLIDATE.** Read content.

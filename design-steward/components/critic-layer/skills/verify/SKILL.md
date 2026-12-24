@@ -13,39 +13,34 @@ Read `../../references/handoff.md`. Pick a browser as described in
 Read the original capture and the approved brief. List every issue ID with its
 acceptance criterion and viewport. If a criterion is vague ("feels tighter"), write down
 the observable check you will use and label it as your interpretation. Confirm that the
-page being served is the changed version, not a stale build.
+page shows the changed version, not a stale build.
 
 ## 2. Hand over to a fresh reviewer
 
 If this session can run subagents, use the plugin's `design-steward:verifier` agent. Give
-it only: the page address, the issue list with acceptance criteria and viewports, the
-capture and brief paths, the plugin root, and any `before` measurements or screenshots.
-Do not tell it what was changed or that you believe it works. It reports; you write the
-files. If you cannot use an agent, or it cannot reach the browser, do the checks below
-yourself and label the report "self-checked".
+it only the page address, the issue list with acceptance criteria and viewports, the
+capture and brief paths, the plugin root, and any `before` record. Do not tell it what was
+changed or that you believe it works. It reports; you write the files. If you cannot use
+an agent, or it cannot open the page, do the checks yourself and label the report
+"self-checked".
 
 ## 3. Check each issue, at each requested viewport
 
-1. Resize, reload, and confirm `innerWidth` matches the requested width.
-2. Load `measure.js`: run the `measure` value printed by
-   `<plugin>/scripts/overlay_server.py`. If the page blocks it, pass the contents of
-   `<plugin>/scripts/measure.js` instead.
-3. Measure, naming the elements the issues refer to:
+1. Resize, reload, and confirm the page's real width.
+2. For the element the issue refers to, read its size and the styles the criterion
+   depends on, as the browser computes them. Record the numbers.
+3. Look across the page for problems the change may have caused:
+   - the page scrolls sideways, or something sticks out past its edge
+   - text contrast below 4.5:1, or 3:1 for large text (24px, or bold from about 18.7px)
+   - buttons and controls smaller than 24 by 24 pixels
+   - text that is cut off
+   - images that did not load or have no description
+   - controls with no readable label
+4. Take a screenshot and look at it. Numbers cannot judge hierarchy, balance or whether
+   the change matches the note's intent, and a screenshot cannot prove a value. Use both.
+5. Check the behavior the issue touches, such as hover, keyboard focus or opening a menu.
 
-   ```js
-   JSON.stringify(window.__DS_MEASURE__({ targets: ['#start', '.hero h1'] }))
-   ```
-
-   It returns box size, computed styles and contrast for each target. For the whole page
-   it lists sideways overflow, low text contrast, tap targets under 24px, clipped text,
-   broken or undescribed images, and controls with no label.
-4. Take a screenshot and look at it. Measurements cannot judge hierarchy, balance or
-   whether the change matches the note's intent, and a screenshot cannot prove a value.
-   Use both.
-5. Exercise the behavior the issue touches: hover, focus by keyboard, click, open, submit
-   with test data. Do not submit anything real.
-
-Never replay the overlay's preview edits; they are not the implementation.
+Preview edits recorded in a capture are not the implementation.
 
 ## 4. Judge
 
@@ -54,12 +49,11 @@ Never replay the overlay's preview edits; they are not the implementation.
 - **implemented, unverified**: the source changed but the check could not be done. Say why.
 - **unresolved** or **dismissed**: as recorded in the brief.
 
-Report page-wide findings separately. Compare them with a `before` measurement when one
-exists: call a finding a regression only if it is new. Otherwise list it as "also
-noticed", which does not fail an issue. `contrastNotMeasurable` counts text over images,
-gradients or transparency; look at those rather than assuming they pass. Contrast limits
-are WCAG AA (4.5:1, or 3:1 for large text), and 24px is the WCAG 2.2 AA target minimum.
-These checks are a subset, never an accessibility certification.
+Report page-wide findings separately. Call one a regression only if a `before` record
+shows it is new; otherwise list it as "also noticed", which does not fail an issue. Text
+over images, gradients or transparency needs a judgment by eye; say so. The contrast and
+control-size limits are from WCAG 2.2 AA. These checks are a subset, never an
+accessibility certification.
 
-Record evidence paths for each issue. Update the run ledger only with actual evidence;
-never infer completion from a changed file.
+Record evidence for each issue. Update the run ledger only with actual evidence; never
+infer completion from a changed file.

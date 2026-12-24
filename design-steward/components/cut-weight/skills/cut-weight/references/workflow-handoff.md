@@ -40,4 +40,4 @@ After authorized cleanup, verify affected references/consumers, preserve the
 pre-edit backups and disclose any partial pass. If a canon baseline tracked a
 changed document, refresh its affected findings before saving a new baseline.
 The inventory discovers metadata; semantic classification, authorization,
-mutation and restoration are agent/user work, not automatic script guarantees.
+mutation and restoration are agent/user work, not guarantees.

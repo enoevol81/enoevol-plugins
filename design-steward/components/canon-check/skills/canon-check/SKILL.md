@@ -54,27 +54,25 @@ rebrand, or no report exists yet / the last one predates recent work.
    design-review artifacts from other tools, code defaults. Don't assume one
    canonical style-guide file exists; the whole premise is that canon is
    scattered and half of it was never written down as a rule.
-2. **Run the deterministic pass.**
+2. **Count the values.** With your search tools, find how often each design value is
+   used and in how many files. Search stylesheets, component files (including Vue,
+   Svelte and Astro) and templates; leave out dependencies, build output and lockfiles.
+   Cover each of these:
+   - **Colors:** hex values, `rgb()`, `hsl()`, `oklch()`, `lab()`, `color-mix()` and
+     similar. Ignore `#` links and HTML entities.
+   - **Radii, spacing and type:** `border-radius`, `padding`, `margin`, `gap`,
+     `font-family` and `font-size`, plus their camelCase forms in component code.
+   - **CSS custom properties:** each `--name` and every value it is given. Light and dark
+     values for one name are normal; two values in the same theme is a conflict.
+   - **Utility classes:** such as `rounded-xl`, `bg-brand` or `p-4`, without prefixes
+     like `hover:` or `md:`. A class and a raw value may be the same decision, so resolve
+     it through the project's theme before calling it a conflict.
 
-   ```
-   python3 "<plugin>/components/canon-check/skills/canon-check/scripts/scan_tokens.py" <repo-root>
-   ```
-
-   `<plugin>` is the absolute Design Steward plugin root; you run from the user's
-   project, so never use a bare relative path. Try `python`, then `py -3`, if
-   `python3` is missing. The script counts colors (including `oklch()` and
-   `color-mix()`), radii, spacing, fonts, CSS custom properties and Tailwind-style
-   utility classes across stylesheets, components and templates, with file
-   locations. Spend your judgment on what the numbers *mean*.
-   - `scan_complete: false` means the scan hit a cap or skipped files. Say so in the
-     report's Scope & limits.
-   - `unscanned_types` lists source files it cannot read, such as Swift or Kotlin.
-     Inspect those directly, or name them as a gap. Zero results with files listed
-     there is not evidence of a greenfield project.
-   - `custom_properties` lists names defined with several values first. A theme
-     override (light and dark) is normal; two values in the same theme is a conflict.
-   - A utility class such as `rounded-xl` and a raw `12px` may be the same decision.
-     Resolve it through the project's theme before calling it a conflict.
+   Record the count of independent files for each value, with example locations; that
+   count drives the "3+ independent files" rule. Report exact counts only for searches
+   you ran in full. In Scope & limits, name the file types and folders you did not cover,
+   such as Swift or Kotlin sources. Finding nothing in the files you searched is not
+   evidence that a project has no design decisions.
 3. **Read the written sources directly.** CLAUDE.md design sections, style
    guides, and any design-review/design-brief artifacts from other plugins
    need actual reading comprehension, not regex — a design brief might state
@@ -124,7 +122,7 @@ color." You don't need a full re-audit for this:
    Refresh stale findings and related consumers; do not trust the date alone.
 2. If none exists, or the category in question isn't covered, run a quick
    *targeted* scan — Grep for the specific property/value across the repo
-   plus a look at `scan_tokens.py`'s output for that category — rather than
+   and count the files that use it — rather than
    doing a full audit for a one-line question.
 3. Surface what you find in one or two lines before making the edit, e.g.:
    *"Heads up — corner radius is 6px in three places (`tailwind.config.js`,
@@ -180,9 +178,3 @@ chat.
 
 ## Bundled scripts
 
-- `scripts/scan_tokens.py` (run as shown above): deterministic first pass. Ranks
-  values by how many files they appear in (`file_count`), the direct input to the
-  "3+ independent files" repetition rule. Run it once per audit and reuse its JSON.
-  It skips binaries, lockfiles and files over `--max-bytes` (1 MB default), stops at
-  `--max-files` (5000 default), and reports what it skipped or could not read. No
-  dependencies.

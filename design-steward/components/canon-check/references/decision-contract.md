@@ -20,16 +20,14 @@ authority from recency or frequency. A review annotation is not a design standar
 
 ## Freshness and incremental checks
 
-At audit time, save a baseline outside the scanned source set:
+At audit time, save a baseline as `sources.json` in the run directory: the date, the
+scope, the current commit, any uncommitted files, and for each source you relied on, its
+path and content hash (`git hash-object <file>` prints one).
 
-```text
-python3 <plugin>/scripts/source_snapshot.py save <project> <project>/_canon-check/<run>/sources.json --scope .
-python3 <plugin>/scripts/source_snapshot.py check <project> <project>/_canon-check/<run>/sources.json
-```
-
-Check before reusing a report. Exit 0 means unchanged within the stated source
-scope; exit 2 means stale or partial; exit 1 means unavailable/invalid. Additions
-and deletions matter, as do uncommitted edits. Re-read changed sources and their
+Before reusing a report, hash those files again, and look for relevant files added or
+removed since the recorded commit. If anything differs, the report is stale for those
+sources. If you cannot make the comparison, say that freshness is unknown. Additions and
+deletions matter, as do uncommitted edits. Re-read changed sources and their
 consumers; refresh affected findings and citations. A broad direction change or
 scope change requires a wider audit. A snapshot never proves remote PR/session
 history is unchanged; date and recheck those sources separately when relevant.

@@ -1,37 +1,46 @@
-# Portable execution contract
+# Run ledger
 
-Use Python 3 (`python`, then `python3`, then `py -3` as available) with an absolute
-plugin-root path. The ledger is project-local, contains no credentials, and must
-not be committed unless the user wants it shared. Use a distinct run directory.
-
-Plan shape:
+Keep one ledger, `run.json`, in the run directory. You maintain it by editing the file.
+It is project-local and stays out of version control unless the user wants it shared.
 
 ```json
 {
   "schemaVersion": 1,
   "outcome": "Implement the approved button change and verify desktop and mobile",
   "constraints": ["Preserve unrelated edits", "No publication requested"],
-  "capabilities": {"execution": "single-agent", "browser": "available"},
-  "budgets": {"runtime": "advisory; not enforced by this ledger"},
+  "nextAction": "Apply the approved radius",
   "steps": [
-    {"id": "implement", "dependsOn": [], "issueIds": ["session:note_001"], "acceptance": "Button uses the approved scoped token"},
-    {"id": "verify", "dependsOn": ["implement"], "acceptance": "Desktop/mobile checks pass and relevant docs agree"}
+    { "id": "implement", "dependsOn": [], "issueIds": ["session:note_001"],
+      "acceptance": "Button uses the approved radius", "status": "pending",
+      "evidence": [], "result": "" },
+    { "id": "verify", "dependsOn": ["implement"],
+      "acceptance": "Desktop and mobile checks pass", "status": "pending",
+      "evidence": [], "result": "" }
   ]
 }
 ```
 
-Commands (replace `<plugin>` and paths with actual absolute paths):
+Step status is `pending`, `running`, `blocked` or `complete`.
 
-```text
-python <plugin>/scripts/run_state.py init .hands-free/run-01/run.json --plan .hands-free/run-01/plan.json --root .
-python <plugin>/scripts/run_state.py start .hands-free/run-01/run.json --step implement
-python <plugin>/scripts/run_state.py complete .hands-free/run-01/run.json --step implement --evidence src/Button.tsx --evidence .hands-free/run-01/implementation-check.md --result "Approved token applied; focused check passed"
-python <plugin>/scripts/run_state.py block .hands-free/run-01/run.json --step verify --result "Preview server unavailable" --next "Start preview, then check at 390px and 1280px"
-python <plugin>/scripts/run_state.py status .hands-free/run-01/run.json
-python <plugin>/scripts/run_state.py resume .hands-free/run-01/run.json
-```
+## Rules
 
-Record source files as evidence alongside test output so source changes invalidate
-completion. Missing browser access means visual verification remains open.
-Headless operation is opt-in; keep the host's existing permissions. No generated
-prompt grants authorization, creates tools, or guarantees a runtime limit.
+- Write the ledger before the first change. Never replace an existing one: resume it, or
+  start a new run directory.
+- Start a step only when everything it depends on is complete. Dependencies cannot loop.
+- Mark a step complete only with evidence that exists. For each evidence file, record its
+  path and its content hash (`git hash-object <file>` prints one). List the source files
+  you changed as evidence, alongside check results.
+- For a blocked step, record the reason and the next action.
+- Save the ledger after every status change, so an interruption loses at most one step.
+
+## Resuming
+
+1. Hash every evidence file of every complete step again. If one is missing or differs,
+   that step is stale: set it back to `pending`.
+2. Set every step that depends on a stale step back to `pending` too.
+3. Set `running` steps back to `pending`. Look again at `blocked` ones.
+4. Tell the user what is still complete, what was reopened and why, then continue from
+   the first step that is ready.
+
+Without a browser, visual verification stays open. The ledger records work; it does not
+grant authorization, and it does not enforce a time or cost limit.

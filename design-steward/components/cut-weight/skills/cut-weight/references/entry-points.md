@@ -103,7 +103,7 @@ making that recommendation.
   auto-discovery, plugin registries, template-engine lookups, and
   `import(someVar)` mean the target *directory* joins the keep-set whole.
   Note in the report that precision was lost and why.
-- **Config, data, and secrets are implicitly reachable**: dotenv files,
+- **Config and data are implicitly reachable**: dotenv files,
   migration folders, seed data the code opens by convention. When code reads
   a directory rather than a file, keep the directory. The same goes for
   platform-consumed files nothing in the repo references (CI workflows,

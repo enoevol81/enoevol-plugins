@@ -7,7 +7,7 @@ current root and nested instructions, document indexes, product/strategy/design
 contracts, plans, roadmaps, improvement briefs, and the recent audit baseline.
 Read linked older documents and related folders whose headings, feature names,
 links, or outputs suggest the same initiative. Include ignored/untracked Markdown
-when accessible; report unreadable or excluded material. Do not inspect secrets
+when accessible; report unreadable or excluded material. Do not inspect private configuration
 or runtime records just because they sit beside a plan.
 
 For each relevant document or cluster, record in the review:

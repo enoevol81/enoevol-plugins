@@ -1,5 +1,0 @@
-schema_version: "1.1"
-name: brief-from-capture
-tags: [functional, core]
-context:
-  scaffold_script: setup.sh

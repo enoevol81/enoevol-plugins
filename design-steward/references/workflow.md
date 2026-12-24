@@ -2,16 +2,15 @@
 
 Use a unique `.design-steward/<run-id>/` directory. Read only the component
 instructions relevant to the requested stage; do not force the complete pipeline.
-`<plugin>` always means the Design Steward plugin root, an absolute path. Shared
-scripts live in `<plugin>/scripts/`, never inside a component. Use `python3`, then
-`python`, then `py -3`.
-Relative links inside a bundled component skill (`references/...`, `scripts/...`)
+`<plugin>` always means the Design Steward plugin root, an absolute path. This
+edition contains instructions only. Use the tools this session has.
+Relative links inside a bundled component skill (`references/...`)
 resolve against that component skill's own folder, e.g.
 `<plugin>/components/cut-weight/skills/cut-weight/references/...`, never the
 plugin root.
 
 Artifacts:
-- capture.json: original notes/drawings/preview edits, stable session and issue IDs.
+- capture.json: original notes, stable session and issue IDs.
 - canon-report.md and sources.json: cited findings, scope, decision status and baseline.
 - decisions.json: issue/finding ID, decision, scope, authority, status and exceptions.
 - brief.md: requested changes, source candidates, acceptance criteria, unresolved items.
@@ -27,7 +26,7 @@ implemented, verified, dismissed. An approved exception is scoped explicitly.
 
 Canon Check's component instructions default to `_canon-check/`; in this package
 use the run directory above instead. Hands Free's `.hands-free/` likewise maps to
-this run directory. The freshness helper excludes these generated directories.
+this run directory. Leave these generated directories out of source baselines.
 Existing standalone report/capture imports retain their origin and IDs.
 
 Cut Weight is bundled at `components/cut-weight/`. Its cleanup stage is an
@@ -62,6 +61,6 @@ Carry that forward; do not require repeated approval for the same decision.
 
 Use available tools; report missing capabilities. Browser-unavailable runs can
 still audit source and synthesize captures but cannot claim visual verification.
-The run ledger checks evidence presence/hashes and dependency order. It does not
+The run ledger records evidence, hashes and dependency order. It does not
 execute tasks, evaluate truth, enforce spend, or grant permissions. The agent
 evaluates acceptance and records actual checks. No automatic publishing.

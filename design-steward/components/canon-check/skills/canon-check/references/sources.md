@@ -42,8 +42,8 @@ times that changing it in one place would look wrong next to the rest.
 - Default prop values in component definitions (e.g. a `radius = "md"`
   default that's never overridden anywhere).
 - Repeated hardcoded literals across otherwise-independent files — this is
-  exactly what `scripts/scan_tokens.py` is for; don't try to eyeball
-  frequency across dozens of files by hand.
+  what the counting step in the audit is for; search and count rather than
+  estimating.
 - Naming conventions that recur without being documented (a consistent
   component-file naming scheme, a consistent prop name for the same concept
   across components).

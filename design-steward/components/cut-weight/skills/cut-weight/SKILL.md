@@ -31,7 +31,7 @@ and development artifacts, not permission to remove sidelined features.
   Treat previous "standard" invocations as cleanup.
 
 Protect source, tests, dependencies, lockfiles, migrations, runtime assets,
-secrets/data, CI, deployment, and application-required tool configuration by default. Core
+private configuration, data, CI, deployment, and application-required tool configuration by default. Core
 operating files move only as an explicitly scoped exception with dependency
 analysis, recovery, and baseline checks. Otherwise record separate follow-up
 work. "Deferred", "secondary", and "not promoted" do not mean obsolete code;
@@ -58,16 +58,16 @@ reports into the project on every run. An explicitly chosen in-repo archive
 must be ignored before use and verified untracked; see
 [quarantine-protocol.md](references/quarantine-protocol.md).
 
-Run the read-only inventory using the installed skill's absolute script path:
+Build a read-only inventory and save it as `inventory.json` in the run directory. List
+tracked files with `git ls-files`, and untracked and ignored files with `git status
+--porcelain --ignored`; without Git, list the folders directly. Leave out the contents of
+dependency and build folders, but record that they exist.
 
-```text
-python3 "<plugin>/components/cut-weight/skills/cut-weight/scripts/inventory.py" "<project-root>" --out "<absolute-run-directory>/inventory.json"
-```
-
-If the plugin variable is unavailable, locate this skill's `scripts/inventory.py`.
-Use Python 3. The script inventories metadata and discovers Markdown; it does
-not decide semantic relevance, prove reachability, or execute cleanup. Report
-caps, omitted directories, unknown history, and errors as coverage limits.
+For every Markdown document and every development-tool folder, add an entry to
+`review_items` with a stable ID (`doc:<path>` or `tool:<name>`), its paths, its last commit
+date, its modified date, and a status that starts as UNREVIEWED. The inventory records what
+exists; it does not decide relevance or prove that a file is unused. Report folders you
+left out, unknown history and errors as coverage limits.
 
 Read [intent-review.md](references/intent-review.md). Inspect current guidance,
 recent plans, strategy/product/roadmap/design files, and related older clusters.
@@ -80,8 +80,8 @@ consumers near candidates. The operational keep-set is a protective boundary,
 not the main cleanup target. Follow repository-specific discovery tools first.
 
 The inventory includes `review_items`, an explicit checklist for every discovered
-Markdown document and recognized tooling group. Use `--review-age-days N` to
-override the default **60-day review trigger**. Either age clock crossing the
+Markdown document and recognized tooling group. The default
+**60-day review trigger** can be changed if the user asks. Either age clock crossing the
 threshold requires review; missing Git history does not exempt an untracked file.
 Age flags never authorize removal of operational files. Read completion history
 and supersession evidence even for recently modified documents.
@@ -120,8 +120,7 @@ review output, active configuration, and disposable output even within one folde
 
 Account for every `review_items` ID in the review, including ignored/untracked
 material. Group IDs together when appropriate, but enumerate all covered IDs
-and paths. Add tool families or major documents discovered outside the script's
-registry. Assign a disposition with evidence, or explicitly mark UNREVIEWED.
+and paths. Add tool families or major documents found later. Assign a disposition with evidence, or explicitly mark UNREVIEWED.
 Report resolved, ASK, and UNREVIEWED counts; gaps mean a partial pass, not complete
 sanitation. KEEP requires a current consumer, retained knowledge, or explicit user
 decision. "Already ignored", "canonical filename", and "another old doc links

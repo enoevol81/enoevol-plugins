@@ -12,4 +12,4 @@ description: >-
 
 Read `${CLAUDE_PLUGIN_ROOT}/references/workflow.md` first for shared artifacts and path resolution.
 
-Read `${CLAUDE_PLUGIN_ROOT}/components/critic-layer/skills/brief/SKILL.md`. Preserve session-qualified issue IDs. Run the `${CLAUDE_PLUGIN_ROOT}/scripts/source_candidates.py` helper, inspect candidates and keep uncertainty explicit. Produce a consistent brief and implementation prompt. Proposed changes are not automatically approved standards.
+Read `${CLAUDE_PLUGIN_ROOT}/components/critic-layer/skills/brief/SKILL.md`. Preserve session-qualified issue IDs. Search the project for each note's element, inspect candidates and keep uncertainty explicit. Produce a consistent brief and implementation prompt. Proposed changes are not automatically approved standards.
