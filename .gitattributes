@@ -7,7 +7,6 @@
 **/SKILL.md    text eol=lf
 **/commands/*  text eol=lf
 design-steward/** text eol=lf
-agent-loadout/** text eol=lf
 _dev/scripts/*.py text eol=lf
 _dev/scripts/*.mjs text eol=lf
 _dev/tests/*.py text eol=lf
