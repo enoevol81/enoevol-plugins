@@ -1,10 +1,9 @@
-// Loads the overlay and measure.js by address, then checks the measurements on a page
-// with known faults. Same environment variables as overlay-browser.cjs.
+// Runs measure.js on a page with known faults and checks the results. Same environment variables as overlay-browser.cjs.
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const path = require('node:path');
 const http = require('node:http');
 const assert = require('node:assert/strict');
-const { spawn } = require('node:child_process');
+const fs = require('node:fs');
 const scripts = path.resolve(__dirname, '..', '..', 'design-steward', 'scripts');
 const page_ = `<!doctype html><html lang="en"><meta name="viewport" content="width=device-width"><body style="margin:0;background:#fff;color:#111">
 <h1 id="ok">Readable heading</h1>
@@ -23,18 +22,16 @@ const server = http.createServer((req, res) => {
   if (req.url === '/strict') res.setHeader('Content-Security-Policy', "script-src 'self'");
   res.end(page_);
 });
-const loader = spawn(process.env.PYTHON || 'python', [path.join(scripts, 'overlay_server.py')]);
+const measure = fs.readFileSync(path.join(scripts, 'measure.js'), 'utf8');
 
 (async () => {
-  const lines = JSON.parse(await new Promise(r => loader.stdout.once('data', d => r(d.toString()))));
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const browser = await chromium.launch({ headless: true, ...(process.env.PLAYWRIGHT_CHANNEL ? { channel: process.env.PLAYWRIGHT_CHANNEL } : {}) });
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
     const url = `http://127.0.0.1:${server.address().port}/`;
     await page.goto(url);
-    assert.equal(await page.evaluate(lines.overlay), 'loaded');
-    assert.equal(await page.evaluate(lines.measure), 'loaded');
+    await page.evaluate(measure);
     const before = await page.evaluate(() => document.body.innerHTML);
     const m = await page.evaluate(() => window.__DS_MEASURE__({ targets: ['#ok', '#nested', '#gradient', 'p', '#missing', '!!'] }));
     assert.equal(await page.evaluate(() => document.body.innerHTML), before, 'measuring must not change the page');
@@ -55,11 +52,11 @@ const loader = spawn(process.env.PYTHON || 'python', [path.join(scripts, 'overla
     assert.ok(many.matches > 1);
     assert.equal(missing.matches, 0);
     assert.equal(invalid.error, 'invalid selector');
-    // A strict site blocks loading by address; passing the contents still works.
+    // A strict security policy does not stop the browser tool from running either script.
     await page.goto(url + 'strict');
-    assert.equal(await page.evaluate(lines.overlay), 'blocked');
-    await page.evaluate(require('node:fs').readFileSync(path.join(scripts, 'critic-overlay.min.js'), 'utf8'));
-    assert.equal(await page.evaluate(() => !!window.__CRITIC__), true);
-    console.log(`PASS: load by address (${lines.overlay.length} characters), strict-site fallback, measurements`);
+    await page.evaluate(measure);
+    await page.evaluate(fs.readFileSync(path.join(scripts, 'critic-overlay.js'), 'utf8'));
+    assert.equal(await page.evaluate(() => !!window.__CRITIC__ && !!window.__DS_MEASURE__), true);
+    console.log('PASS: measurements, strict-site injection');
   } finally { await browser.close(); }
-})().catch(e => { console.error(e); process.exitCode = 1; }).finally(() => { server.close(); loader.kill(); });
+})().catch(e => { console.error(e); process.exitCode = 1; }).finally(() => { server.close(); });

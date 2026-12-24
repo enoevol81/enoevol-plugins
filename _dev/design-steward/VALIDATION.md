@@ -104,3 +104,10 @@ migration of installed critic-layer, cut-weight and hands-free through `renames`
 Not tested: model-driven evals for this version, the verifier agent in a real session,
 live review in the built-in browser or Claude in Chrome, Chrome's local network prompt on
 public sites, and Windows.
+
+## 0.3.1 — 2026-12-24
+
+Removed the local page loader and the compact overlay build after the plugin directory
+flagged the 0.3.0 scan. The overlay and `measure.js` are passed to the browser's JavaScript
+tool directly, as in 0.2.4. Reworded `agents/verifier.md`. The untested items listed for
+0.3.0 still apply, except the loader and local network prompt.

@@ -11,7 +11,7 @@ enoevol-plugins/
 ├── .claude-plugin/marketplace.json   # lists every plugin — the source of truth
 ├── README.md                         # human-facing index (table + structure tree)
 ├── .gitattributes                    # pins *.md, *.json, SKILL.md, commands to LF
-├── _dev/                             # repo tooling only: package and overlay build scripts, tests
+├── _dev/                             # repo tooling only: package and directory-edition build scripts, tests
 └── <plugin-name>/                    # one self-contained directory per plugin
     ├── .claude-plugin/plugin.json
     ├── README.md                     # optional but preferred for non-trivial plugins
