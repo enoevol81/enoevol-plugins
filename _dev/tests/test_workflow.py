@@ -1,5 +1,4 @@
 import importlib.util
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -7,8 +6,6 @@ import subprocess
 import sys
 import tempfile
 import unittest
-import urllib.error
-import urllib.request
 import re
 import yaml
 
@@ -155,26 +152,6 @@ class WorkflowTests(unittest.TestCase):
         data = self.scan()
         self.assertEqual(data['unscanned_types'], {'.swift': 1})
         self.assertIn('cannot read', data['note'])
-
-    def test_overlay_build_is_current(self):
-        source = (STEWARD / 'scripts/critic-overlay.js').read_bytes()
-        head = (STEWARD / 'scripts/critic-overlay.min.js').read_text(encoding='utf-8').splitlines()[0]
-        self.assertIn(hashlib.sha256(source).hexdigest(), head, 'Run node _dev/scripts/build_overlay.mjs')
-
-    def test_overlay_server_serves_only_its_two_files(self):
-        proc = subprocess.Popen([sys.executable, str(STEWARD / 'scripts/overlay_server.py')], stdout=subprocess.PIPE, text=True)
-        try:
-            base = re.search(r'http://127\.0\.0\.1:\d+', proc.stdout.readline()).group()
-            opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-            self.assertIn(b'__CRITIC__', opener.open(base + '/overlay.js').read())
-            self.assertIn(b'__DS_MEASURE__', opener.open(base + '/measure.js').read())
-            for path in ('/', '/run_state.py', '/../run_state.py'):
-                with self.assertRaises(urllib.error.HTTPError):
-                    opener.open(base + path)
-        finally:
-            proc.kill()
-            proc.wait()
-            proc.stdout.close()
 
     def test_skills_and_local_contract_links(self):
         self.assertEqual(len(list((STEWARD / 'skills').glob('*/SKILL.md'))), 7)

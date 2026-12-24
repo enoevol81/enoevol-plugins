@@ -66,10 +66,8 @@ no requests to other computers.
 - **Local scripts:** Python helpers bundled in the plugin read your project files and
   write JSON records. The cleanup inventory also runs read-only `git` commands
   (`ls-files`, `rev-parse`, `log`, `check-ignore`) in your project.
-- **Local page loader:** during review and verify, a small server on `127.0.0.1` hands
-  the browser two read-only scripts: the overlay and the page measurements. It serves
-  nothing else and stops after two hours. `critic-overlay.min.js` is a compact build of
-  the readable `critic-overlay.js` beside it.
+- **Page scripts:** Claude runs two readable scripts in the page you are reviewing: the
+  markup overlay (`critic-overlay.js`) and read-only measurements (`measure.js`).
 - **Project files:** run records go in `.design-steward/<run-id>/` inside your project.
   Align and execute edit only the documents and source files you authorize.
 - **Browser review:** the review overlay is injected into the page you are reviewing.
@@ -80,12 +78,11 @@ no requests to other computers.
   removed. Only groups you approve are removed, using `git rm` for tracked files and
   left uncommitted for you to review. Archives are never deleted automatically.
 
-## What's new in 0.3.0
+## What's new in 0.3
 
 - **Audit** reads `oklch()`, `color-mix()`, CSS custom properties, Tailwind classes, and
   Vue, Svelte, Astro, HTML and template files, and names source files it can't read.
-- **Review** loads its overlay by address instead of passing it through the
-  conversation, and works in more browsers.
+- **Review** works in more browsers.
 - **Verify** measures contrast, overflow, tap targets, clipped text, images and labels,
   and hands the check to a separate reviewer.
 - Audit and cleanup now point at the correct bundled helper scripts.

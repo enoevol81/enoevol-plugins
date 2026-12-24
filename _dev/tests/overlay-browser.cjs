@@ -6,7 +6,7 @@ const http = require('node:http');
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..', '..');
-const overlay = fs.readFileSync(path.join(root, 'design-steward/scripts/critic-overlay.min.js'), 'utf8');
+const overlay = fs.readFileSync(path.join(root, 'design-steward/scripts/critic-overlay.js'), 'utf8');
 const fixture = fs.readFileSync(path.join(root, '_dev/design-steward/examples/fixture/index.html'), 'utf8');
 const output = path.join(root, 'test-results', 'workflow-' + Date.now());
 fs.mkdirSync(output, {recursive:true});

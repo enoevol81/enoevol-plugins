@@ -8,6 +8,5 @@
 **/commands/*  text eol=lf
 design-steward/** text eol=lf
 _dev/scripts/*.py text eol=lf
-_dev/scripts/*.mjs text eol=lf
 _dev/tests/*.py text eol=lf
 _dev/tests/*.cjs text eol=lf

@@ -27,9 +27,8 @@ yourself and label the report "self-checked".
 ## 3. Check each issue, at each requested viewport
 
 1. Resize, reload, and confirm `innerWidth` matches the requested width.
-2. Load `measure.js`: run the `measure` value printed by
-   `<plugin>/scripts/overlay_server.py`. If the page blocks it, pass the contents of
-   `<plugin>/scripts/measure.js` instead.
+2. Read `<plugin>/scripts/measure.js` and pass its contents to the browser's JavaScript
+   tool. If the page blocks it, read sizes and styles with the browser's own tools.
 3. Measure, naming the elements the issues refer to:
 
    ```js

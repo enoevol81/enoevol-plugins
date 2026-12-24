@@ -25,7 +25,7 @@ the search returns.
 **No browser tool:** say so plainly, then offer:
 
 1. **Manual paste** (still a full live review): the user opens DevTools on the page
-   (F12, Console), pastes the contents of `<plugin>/scripts/critic-overlay.min.js`, and
+   (F12, Console), pastes the contents of `<plugin>/scripts/critic-overlay.js`, and
    reviews as normal. When done they click **Export** in the HUD (copies the JSON; also
    logged to the console as `__CRITIC_EXPORT__`) and paste it back. Continue at Phase 4.
 2. **Synthesis only**: work from an export or issues they describe.
@@ -44,28 +44,13 @@ Never imply a live session happened when it didn't.
 
 ## 3. Inject the overlay
 
-Do not read the overlay file into the conversation unless step 2 below is needed: it
-is about 40,000 characters.
-
-1. **Load it by address (default).** Start this in the background; it serves the page
-   scripts from this computer only and stops by itself after two hours:
-
-   ```
-   python3 "<plugin>/scripts/overlay_server.py"
-   ```
-
-   (Use `python` or `py -3` if `python3` is missing.) It prints one JSON line. Run the
-   `overlay` value as JavaScript in the page. It returns `loaded`, `blocked` or
-   `timeout`. If the tool shows an empty or pending result, check
-   `!!window.__CRITIC__` instead. On a public site Chrome may ask the user to let the
-   page reach their local network: tell them why, and let them choose.
-   With Playwright, `page.addScriptTag({ path })` with the file path also works.
-2. **Pass the contents.** If loading is blocked (the site's security policy, a declined
-   prompt, or a browser that runs on another machine), read
-   `<plugin>/scripts/critic-overlay.min.js` and pass all of it to the JavaScript tool.
-3. **Manual paste** from section 1, which is not subject to the page's policy.
-4. **Screenshots and conversation** if none of that works: capture the page, describe
-   regions, and record notes in the same schema. Say that live pins are unavailable.
+1. **Run it with the browser tool (default).** Read `<plugin>/scripts/critic-overlay.js`
+   once and pass its entire contents to the browser's JavaScript tool. It is long, so read
+   it all before you pass it on. If the tool accepts a file path, give it the path instead
+   of the contents. Then check that `!!window.__CRITIC__` is true.
+2. **Manual paste** from section 1, if the page's security policy blocks step 1.
+3. **Screenshots and conversation** if neither works: capture the page, describe regions,
+   and record notes in the same schema. Say that live pins are unavailable.
 
 Injection is safe to repeat: it re-shows the overlay and never duplicates it. Inject
 again after any full page load.

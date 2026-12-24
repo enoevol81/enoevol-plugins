@@ -105,8 +105,7 @@ Follow `references/capture.md`: pick an available browser, open the target in a 
 tab, set the first breakpoint.
 
 ### Phase 2 — Inject the overlay  *(live review only)*
-Inject the overlay by address, as `references/capture.md` section 3 describes; don't
-read the script into the conversation first. Tell the user: *"Critic Layer is live. Use the HUD top-right to
+Inject the overlay as `references/capture.md` section 3 describes. Tell the user: *"Critic Layer is live. Use the HUD top-right to
 switch modes: **Pick** to pin notes on elements, **Draw** to sketch/arrow/circle
 markup, **Edit** to change an element's text, style, or HTML directly (the page
 updates live and I capture the exact change). Mark it up however you like, then
@@ -133,7 +132,7 @@ the diff to source). Exact structures in `references/output.md`.
 ## Failure modes — name them, route around them
 
 - **No browser tool available**: say so, then offer
-  (a) the **manual path** — the user pastes `<plugin>/scripts/critic-overlay.min.js` into
+  (a) the **manual path** — the user pastes `<plugin>/scripts/critic-overlay.js` into
   DevTools Console themselves, reviews, clicks the HUD's **Export** button, and
   pastes the JSON back to you (continue at Phase 4) — or (b) synthesis-only.
   Never pretend a live session happened.
@@ -174,5 +173,4 @@ A synthesis-only run needs just `synthesis.md` + `output.md`.
 
 ## Bundled scripts
 
-- `<plugin>/scripts/overlay_server.py` — serves the overlay and `measure.js` to the page from this computer, so their contents stay out of the conversation.
-- `<plugin>/scripts/critic-overlay.min.js` — the compact build that gets injected. `critic-overlay.js` beside it is the readable source: the injectable review + markup + live-edit overlay. Self-contained, idempotent, inline DOM inputs only (never `window.prompt`, which freezes the browser bridge). Three HUD modes (Pick / Draw / Edit); anchors notes and edits to DOM elements, stores drawings as page-space vectors, and exposes `window.__CRITIC__` for read-back. Its versioned export (`schemaVersion: 1`) is reachable via the API and the HUD **Export** button (clipboard + console), so notes survive a lost MCP bridge.
+- `<plugin>/scripts/critic-overlay.js` — the injectable review + markup + live-edit overlay. Self-contained, idempotent, inline DOM inputs only (never `window.prompt`, which freezes the browser bridge). Three HUD modes (Pick / Draw / Edit); anchors notes and edits to DOM elements, stores drawings as page-space vectors, and exposes `window.__CRITIC__` for read-back. Its versioned export (`schemaVersion: 1`) is reachable via the API and the HUD **Export** button (clipboard + console), so notes survive a lost MCP bridge.
