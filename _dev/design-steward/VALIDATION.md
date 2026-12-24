@@ -97,6 +97,7 @@ Hands Free ledger; the build-and-compare step is gone. Paths and commands above 
 section describe the earlier layout.
 
 Passed on Linux: 26 Python tests; overlay regression using the compact build; load by
+Passed on Linux: 24 Python tests; overlay regression using the compact build; load by
 address, strict-site fallback and measurements in headless Chromium; plugin validation;
 migration of installed critic-layer, cut-weight and hands-free through `renames`.
 
